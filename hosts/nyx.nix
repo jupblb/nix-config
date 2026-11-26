@@ -21,7 +21,7 @@
   nixpkgs = {
     config   = { allowUnfree = true; };
     overlays = with inputs.llm-agents.packages.aarch64-darwin;
-      [ (_: _: { amp-cli = amp; claude-code = claude-code; }) ];
+      [ (_: _: { amp-cli = amp; claude-code = claude-code; codex = codex; }) ];
   };
 
   programs = {
