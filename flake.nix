@@ -50,11 +50,6 @@
     };
 
     nixosConfigurations  = {
-      hades    = nixpkgs-nixos.lib.nixosSystem({
-        modules     = [ ./hosts/hades.nix ];
-        specialArgs = { inherit inputs; };
-        system      = "x86_64-linux";
-      });
       dionysus = nixpkgs-nixos.lib.nixosSystem({
         modules     = [ ./hosts/dionysus.nix ];
         specialArgs = { inherit inputs; };

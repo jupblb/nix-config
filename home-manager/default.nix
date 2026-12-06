@@ -121,12 +121,6 @@
           ControlPath    = "~/.ssh/master-%C";
           ControlPersist = "yes";
         };
-        hades        = {
-          HostName     = "hades.kielbowi.cz";
-          ProxyCommand =
-            "${pkgs.cloudflared}/bin/cloudflared access ssh --hostname %h";
-          User         = "jupblb";
-        };
         dionysus     = {
           HostName     = "dionysus.kielbowi.cz";
           ProxyCommand =
