@@ -115,16 +115,6 @@
         access_control         = {
           default_policy = "one_factor";
           rules          = [ {
-            domain    = "gerrit.kielbowi.cz";
-            policy    = "bypass";
-            resources = [
-              "^/.*/info/refs" "^/.*/git-upload-pack" "^/.*/git-receive-pack"
-            ];
-          } {
-            domain    = "gerrit.kielbowi.cz";
-            policy    = "bypass";
-            resources = [ "^/a/.*" "^/ssh_info$" ];
-          } {
             domain   = "linkding.kielbowi.cz";
             policy   = "one_factor"; # Config bug, can't be bypassed at home.
           } {
@@ -191,20 +181,6 @@
             reverse_auth_proxy(config.services.bazarr.listenPort);
           "files.kielbowi.cz"        =
             reverse_auth_proxy(config.services.filebrowser.settings.port);
-          "gerrit.kielbowi.cz"       = reverse_auth_proxy(9749);
-          "git.kielbowi.cz"          = {
-            extraConfig = ''
-              route {
-                ${auth_proxy}
-                @notgitiles not path /plugins/gitiles/*
-                rewrite @notgitiles /plugins/gitiles{uri}
-                reverse_proxy http://127.0.0.1:9749 {
-                  header_down Location /plugins/gitiles/ /
-                  header_down Location /plugins/gitiles ""
-                }
-              }
-            '';
-          };
           "go.kielbowi.cz"           =
             reverse_auth_proxy(config.services.chhoto-url.settings.port);
           "komga.kielbowi.cz"        =
@@ -274,61 +250,6 @@
     };
 
     flaresolverr = { enable = true; };
-
-    gerrit = {
-      builtinPlugins = [ "download-commands" "gitiles" "replication" ];
-      enable         = true;
-      plugins        = [
-        (pkgs.fetchurl {
-          url  =
-            "https://gerrit-ci.gerritforge.com/job/" +
-              "plugin-pull-replication-gh-bazel-stable-3.13/" +
-              "lastSuccessfulBuild/artifact/bazel-bin/plugins/" +
-              "pull-replication/pull-replication.jar";
-          hash = "sha256-asWvmKNp+XUpa6kQ2GSxzq4vH50xfXUPZRsqzkZnwzM=";
-        })
-      ];
-      listenAddress  = "[::]:9749";
-      serverId       = "f1a3e728-223f-49ed-8431-b2f21a80f227";
-      settings       = {
-        auth     = {
-          httpHeader = "Remote-User";
-          type       = "HTTP";
-        };
-        download = { scheme = "http"; };
-        gerrit   = {
-          canonicalWebUrl = "https://gerrit.kielbowi.cz";
-          instanceId      = "dionysus";
-        };
-        gitweb   = { type = "gitiles"; url = "plugins/gitiles"; };
-        httpd    = { listenUrl = "proxy-https://*:9749"; };
-        receive  = { enableSignedPush = false; };
-      };
-      replicationSettings = {
-        gerrit      = { autoReload = true; };
-        replication = { replicateOnStartup = true; };
-        remote      = {
-          "github-kubernetes" = {
-            url              = "https://github.com/\${name}.git";
-            fetch            = "+refs/heads/master:refs/heads/master";
-            fetchEvery       = "24h";
-            projects         = "kubernetes/kubernetes";
-          };
-          "github-openmrs" = {
-            url              = "https://github.com/\${name}.git";
-            fetch            = "+refs/heads/master:refs/heads/master";
-            fetchEvery       = "24h";
-            projects         = "openmrs/openmrs-contrib-addonindex";
-          };
-          "github-spring" = {
-            url              = "https://github.com/\${name}.git";
-            fetch            = "+refs/heads/main:refs/heads/main";
-            fetchEvery       = "24h";
-            projects         = "spring-projects/spring-framework";
-          };
-        };
-      };
-    };
 
     github-runners =
       let
