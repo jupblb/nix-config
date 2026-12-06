@@ -43,6 +43,7 @@
         minus-style      = "syntax #f9d8bc";
         plus-emph-style  = "syntax #d9d87f";
         plus-style       = "syntax #eeebba";
+        side-by-side     = 160;
         syntax-theme     = "gruvbox-light";
         tabs             = 2;
       };
@@ -55,7 +56,6 @@
         strict_env    = true;
       };
       enable     = true;
-      nix-direnv = { enable = true; };
     };
 
     git = {

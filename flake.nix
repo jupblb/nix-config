@@ -2,17 +2,21 @@
   description = "Nix configurations";
 
   inputs = {
-    agenix         = { url = "github:ryantm/agenix"; };
+    agenix         = {
+      url = "github:ryantm/agenix";
+      inputs.nixpkgs.follows = "nixpkgs-nixos";
+    };
     home-manager   = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
+      inputs.nixpkgs.follows = "nixpkgs-nixos";
     };
     llm-agents     = { url = "github:numtide/llm-agents.nix"; };
     mac-app-util   = {
       url = "github:hraban/mac-app-util";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
-    nixpkgs-nixos  = { url = "github:NixOS/nixpkgs/nixos-26.05"; };
-    nixpkgs-darwin = { url = "github:NixOS/nixpkgs/nixpkgs-26.05-darwin"; };
+    nixpkgs-nixos  = { url = "github:NixOS/nixpkgs/nixos-26.11"; };
+    nixpkgs-darwin = { url = "github:NixOS/nixpkgs/nixpkgs-26.11"; };
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
   };
 

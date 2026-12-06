@@ -1,14 +1,9 @@
 final: prev: {
   fishPlugins = prev.fishPlugins // {
-    async-prompt = prev.fishPlugins.async-prompt.overrideAttrs(old: rec {
+    async-prompt = prev.fishPlugins.async-prompt.overrideAttrs(old: {
       # https://github.com/acomagu/fish-async-prompt/pull/95
       src     = final.applyPatches({
-        src     = final.fetchFromGitHub {
-          owner  = "acomagu";
-          repo   = "fish-async-prompt";
-          rev    = "v${version}";
-          sha256 = "sha256-HWW9191RP//48HkAHOZ7kAAAPSBKZ+BW2FfCZB36Y+g=";
-        };
+        src     = old.src;
         patches = [
           (final.fetchpatch {
             url  = "https://github.com/acomagu/fish-async-prompt/pull/95.patch";
@@ -16,7 +11,6 @@ final: prev: {
           })
         ];
       });
-      version = "1.3.0";
     });
     nix-env      = {
       pname   = "nix-env";

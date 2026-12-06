@@ -1,9 +1,6 @@
 { lib, pkgs, ... }: {
   home.packages = [ (pkgs.iosevka-bin.override { variant = "SGr-Iosevka"; }) ];
 
-  # https://github.com/nix-community/home-manager/issues/7935
-  manual = { manpages.enable = false; };
-
   programs = {
     kitty = {
       font        = { size = lib.mkForce 14; };
@@ -14,9 +11,6 @@
         macos_quit_when_last_window_closed = "yes";
       };
     };
-
-    # https://github.com/nix-community/home-manager/pull/9272
-    man = { generateCaches = false; };
   };
 
   targets.darwin = {

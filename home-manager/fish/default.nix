@@ -18,10 +18,6 @@
       enable               = true;
       functions            = {
         bak               = "cp -r $argv[1] $argv[1].bak";
-        delta-view        = {
-          body     = builtins.readFile ./delta-view.fish;
-          onSignal = "WINCH";
-        };
         fish_greeting     =
           "if test $SHLVL -eq 1; ${pkgs.fortune}/bin/fortune -sa; end";
         fish_prompt       = builtins.readFile ./prompt.fish;

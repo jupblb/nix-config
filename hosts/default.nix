@@ -32,8 +32,10 @@
   home-manager = {
     users.jupblb = {
       nixpkgs.overlays = [
-        (_: _: { amp-cli = inputs.llm-agents.packages.${pkgs.system}.amp; })
-        (_: _: { codex = inputs.llm-agents.packages.${pkgs.system}.codex; })
+        (_: _: {
+          amp-cli = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.amp;
+        })
+        (_: _: { codex = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.codex; })
       ];
 
       home     = {

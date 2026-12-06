@@ -1,6 +1,5 @@
 #!/usr/bin/env fish
 
-delta-view
 fish_vi_key_bindings
 
 bind -M insert \cr history-pager

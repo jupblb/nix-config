@@ -14,7 +14,7 @@
         extensions = with pkgs.gnomeExtensions;
           [ compiz-windows-effect no-overview removable-drive-menu ];
         packages   = with pkgs; # vcmi
-          [ gnome-firmware nautilus solaar vlc wl-clipboard ];
+          [ gnome-firmware nautilus vlc wl-clipboard ];
       in extensions ++ packages;
     variables      = {
       CUDA_CACHE_PATH = "\${XDG_CACHE_HOME}/nv";
@@ -40,8 +40,6 @@
     keyboard  = { uhk.enable = true; };
     graphics  = { enable32Bit = true; };
     nvidia    = {
-      gsp               = { enable = true; };
-      modesetting       = { enable = true; };
       nvidiaSettings    = false;
       open              = true;
       powerManagement   = { enable = true; };
@@ -98,6 +96,7 @@
     gamemode  = { enable = true; enableRenice = true; };
     gamescope = { capSysNice = true; enable = true; };
     nix-ld    = { enable = true; }; # https://unix.stackexchange.com/a/522823
+    solaar    = { enable = true; };
     steam     = {
       enable                    = true;
       extest                    = { enable = true; };

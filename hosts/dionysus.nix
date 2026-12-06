@@ -1,12 +1,10 @@
 { config, inputs, lib, pkgs, ... }: {
   age.secrets = {
     authelia_jwt_secret             = {
-      file  = ./secret/authelia_jwt_secret.age;
-      owner = config.services.authelia.instances.default.user;
+      file = ./secret/authelia_jwt_secret.age;
     };
     authelia_storage_encryption_key = {
-      file  = ./secret/authelia_storage_encryption_key.age;
-      owner = config.services.authelia.instances.default.user;
+      file = ./secret/authelia_storage_encryption_key.age;
     };
     cloudflared_credentials         = {
       file = ./secret/cloudflared_credentials.age;
@@ -19,7 +17,10 @@
       { sysctl = { "fs.inotify.max_user_watches" = "409600"; }; };
     kernelModules        = [ "kvm-intel" ];
     supportedFilesystems = [ "zfs" ];
-    zfs                  = { requestEncryptionCredentials = false; };
+    zfs                  = {
+      forceImportRoot              = false;
+      requestEncryptionCredentials = false;
+    };
   };
 
   environment = {
@@ -178,7 +179,7 @@
             extraConfig = "reverse_proxy http://127.0.0.1:9092";
           };
           "bazarr.kielbowi.cz"       =
-            reverse_auth_proxy(config.services.bazarr.listenPort);
+            reverse_auth_proxy(config.services.bazarr.settings.general.port);
           "files.kielbowi.cz"        =
             reverse_auth_proxy(config.services.filebrowser.settings.port);
           "go.kielbowi.cz"           =
@@ -237,13 +238,8 @@
     filebrowser = {
       enable   = true;
       group    = "users";
-      package  = pkgs.symlinkJoin({
-        name        = pkgs.filebrowser.name;
-        paths       = with pkgs; [ filebrowser ];
-        buildInputs = with pkgs; [ makeWrapper ];
-        postBuild   = "wrapProgram $out/bin/filebrowser --add-flags --noauth";
-      });
       settings = {
+        noauth = true;
         port   = 8085;
         root   = "/var/lib/filebrowser-root";
       };
@@ -342,18 +338,14 @@
     };
   };
 
-  system = {
-    activationScripts = {
-      filebrowser-root = ''
-        mkdir -p /var/lib/filebrowser-root
-        ln -sfn /backup/jupblb/Documents /var/lib/filebrowser-root/documents
-        ln -sfn /backup/jupblb/Pictures /var/lib/filebrowser-root/pictures
-        ln -sfn /data/movies /var/lib/filebrowser-root/movies
-        ln -sfn /data/shows /var/lib/filebrowser-root/shows
-      '';
-    };
-    stateVersion      = "22.05";
-  };
+  system.stateVersion = "22.05";
+
+  systemd.tmpfiles.rules = [
+    "L+ /var/lib/filebrowser-root/documents - - - - /backup/jupblb/Documents"
+    "L+ /var/lib/filebrowser-root/pictures - - - - /backup/jupblb/Pictures"
+    "L+ /var/lib/filebrowser-root/movies - - - - /data/movies"
+    "L+ /var/lib/filebrowser-root/shows - - - - /data/shows"
+  ];
 
   swapDevices = [ { device = "/dev/disk/by-label/swap"; } ];
 
