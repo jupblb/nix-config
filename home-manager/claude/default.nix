@@ -1,4 +1,4 @@
-{ lib, llm-agents, pkgs, ... }:
+{ config, lib, llm-agents, pkgs, ... }:
 
 let
   chromeDevtoolsPlugin =
@@ -26,8 +26,27 @@ let
     runtimeInputs = [ pkgs.jq ];
     text          = builtins.readFile ./id-hook.sh;
   };
+
+  mcpExcalidraw = pkgs.callPackage ./mcp-excalidraw.nix { };
 in {
   home.packages = [ pkgs.chrome-devtools-mcp ];
+
+  launchd.agents.excalidraw-canvas = {
+    config = {
+      EnvironmentVariables = {
+        EXCALIDRAW_DATA_DIR = "${config.xdg.dataHome}/excalidraw-canvas";
+      };
+      KeepAlive            = true;
+      ProgramArguments     =
+        [ "${mcpExcalidraw}/bin/excalidraw-canvas-server" ];
+      RunAtLoad            = true;
+      StandardErrorPath    = "${config.home.homeDirectory}/Library/Logs"
+        + "/excalidraw-canvas.log";
+      StandardOutPath      = "${config.home.homeDirectory}/Library/Logs"
+        + "/excalidraw-canvas.log";
+    };
+    enable = true;
+  };
 
   programs.claude-code = {
     enable          = true;
@@ -78,8 +97,10 @@ in {
       ultracode                         = false;
     };
     skills          = {
-      id          = ./skills/id;
-      read-thread = ./skills/read-thread;
+      excalidraw-skill = "${mcpExcalidraw}/lib/node_modules"
+        + "/mcp-excalidraw-server/skills/excalidraw-skill";
+      id               = ./skills/id;
+      read-thread      = ./skills/read-thread;
     };
   };
 
