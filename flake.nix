@@ -11,17 +11,12 @@
       inputs.nixpkgs.follows = "nixpkgs-nixos";
     };
     llm-agents     = { url = "github:numtide/llm-agents.nix"; };
-    mac-app-util   = {
-      url = "github:hraban/mac-app-util";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
-    };
     nixpkgs-nixos  = { url = "github:NixOS/nixpkgs/nixos-26.11"; };
     nixpkgs-darwin = { url = "github:NixOS/nixpkgs/nixpkgs-26.11"; };
-    nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
   };
 
   outputs = {
-    self, agenix, home-manager, llm-agents, mac-app-util, nixpkgs-darwin,
+    self, agenix, home-manager, llm-agents, nixpkgs-darwin,
     nixpkgs-nixos, ...
   }@inputs: {
     devShells =
