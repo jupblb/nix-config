@@ -10,7 +10,7 @@
     ../home-manager
     ../home-manager/amp.nix
     ../home-manager/apple.nix
-    ../home-manager/claude.nix
+    ../home-manager/claude
     ../home-manager/codex.nix
     ../home-manager/fish
     ../home-manager/lf

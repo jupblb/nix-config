@@ -1,4 +1,23 @@
 final: prev: {
+  chrome-devtools-mcp = final.stdenvNoCC.mkDerivation(rec {
+    pname             = "chrome-devtools-mcp";
+    version           = "1.17.0";
+    src               = final.fetchurl({
+      url  = "https://registry.npmjs.org/${pname}/-/${pname}-${version}.tgz";
+      hash = "sha256-wdc528GzNFveQIXM5tke1N5Md8wIDQIBln7tlBvZoAM=";
+    });
+    nativeBuildInputs = [ final.makeWrapper ];
+    installPhase      = ''
+      mkdir -p $out/bin $out/lib
+      cp -r . $out/lib/${pname}
+      for bin in chrome-devtools chrome-devtools-mcp; do
+        makeWrapper ${final.lib.getExe final.nodejs} $out/bin/$bin \
+          --add-flags $out/lib/${pname}/out/Default/gen/src/bin/$bin.js \
+          --set CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS 1
+      done
+    '';
+    meta              = { mainProgram = pname; };
+  });
   fishPlugins = prev.fishPlugins // {
     async-prompt = prev.fishPlugins.async-prompt.overrideAttrs(old: {
       # https://github.com/acomagu/fish-async-prompt/pull/95

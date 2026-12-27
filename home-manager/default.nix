@@ -5,7 +5,7 @@
   fonts.fontconfig.enable = true;
 
   home = {
-    packages         = with pkgs; [ fswatch ];
+    packages         = with pkgs; [ fswatch git-wt ];
     sessionVariables = {
       CARGO_HOME = "${config.xdg.dataHome}/cargo";
       GOPATH     = "${config.xdg.dataHome}/go";

@@ -1,6 +1,14 @@
 { inputs, ... }: {
   imports = [ inputs.rex.homeManagerModules.default ];
 
+  programs.claude-code.settings.hooks.SessionStart = [{
+    hooks = [{
+      command = "/bin/sh -c 'rex __internal session-start --agent claude 2>/dev/null || true'";
+      timeout = 5;
+      type    = "command";
+    }];
+  }];
+
   programs.rex = {
     config = ''
       rex.bind("ctrl+h", "pane.focus.left")
