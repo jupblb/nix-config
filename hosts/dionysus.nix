@@ -82,6 +82,8 @@
   };
 
   home-manager = {
+    extraSpecialArgs = { inherit inputs; };
+
     users.jupblb = {
       nixpkgs.overlays = [
         (_: _: {
@@ -103,6 +105,7 @@
         ../home-manager/fish
         ../home-manager/lf
         ../home-manager/neovim
+        ../home-manager/rex.nix
       ];
       programs = {
         fish.functions = {
@@ -112,8 +115,11 @@
 
         git-credential-oauth = { extraFlags = [ "-device" ]; };
 
+        rex = { sshGuard = false; };
+
         ssh = { enable = lib.mkForce false; };
       };
+      services = { rex.enable = true; };
     };
 
     useUserPackages = true;
@@ -448,6 +454,7 @@
     extraGroups     = [ "docker" "podman" "wheel" ];
     initialPassword = "changeme";
     isNormalUser    = true;
+    linger          = true;
     openssh         = {
       authorizedKeys.keyFiles = [ ./secret/id_ed25519.pub ];
     };

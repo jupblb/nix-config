@@ -13,6 +13,9 @@
     llm-agents     = { url = "github:numtide/llm-agents.nix"; };
     nixpkgs-nixos  = { url = "github:NixOS/nixpkgs/nixos-26.11"; };
     nixpkgs-darwin = { url = "github:NixOS/nixpkgs/nixpkgs-26.11"; };
+    rex            = {
+      url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
+    };
   };
 
   outputs = {
