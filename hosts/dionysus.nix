@@ -13,9 +13,15 @@
   };
 
   boot = {
+    initrd.availableKernelModules =
+      [ "ahci" "nvme" "sd_mod" "usb_storage" "usbhid" "xhci_pci" ];
     kernel               =
       { sysctl = { "fs.inotify.max_user_watches" = "409600"; }; };
     kernelModules        = [ "kvm-intel" ];
+    loader               = {
+      efi          = { canTouchEfiVariables = true; };
+      systemd-boot = { enable = true; };
+    };
     supportedFilesystems = [ "zfs" ];
     zfs                  = {
       forceImportRoot              = false;
@@ -23,9 +29,20 @@
     };
   };
 
+  console = {
+    earlySetup = true;
+    font       = "${pkgs.terminus_font}/share/consolefonts/ter-v32n.psf.gz";
+    keyMap     = "pl";
+  };
+
   environment = {
-    sessionVariables = { LIBVA_DRIVER_NAME = "iHD"; };
-    systemPackages   = with pkgs; [ wakeonlan ];
+    sessionVariables = {
+      LIBVA_DRIVER_NAME    = "iHD";
+      NIXPKGS_ALLOW_UNFREE = "1";
+    };
+    shellAliases     = { fhs = "${pkgs.steam-run}/bin/steam-run \$SHELL"; };
+    systemPackages   =
+      with pkgs; [ file unzip pciutils usbutils wakeonlan ];
   };
 
   fileSystems = {
@@ -52,50 +69,106 @@
     };
   };
 
+  fonts = { enableDefaultPackages = true; };
+
   hardware = {
-    cpu.intel = { updateMicrocode = true; };
-    graphics  = {
+    cpu.intel                     = { updateMicrocode = true; };
+    enableRedistributableFirmware = true;
+    graphics                      = {
+      enable        = true;
       extraPackages = with pkgs;
         [ intel-compute-runtime intel-media-driver vpl-gpu-rt ];
     };
   };
 
-  home-manager.users.jupblb = {
-    programs = {
-      fish.functions = {
-        zfs-backup-unlock =
-          builtins.readFile ./config/zfs-backup-unlock.fish;
+  home-manager = {
+    users.jupblb = {
+      nixpkgs.overlays = [
+        (_: _: {
+          amp-cli = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.amp;
+        })
+        (_: _: { codex = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.codex; })
+      ];
+
+      home     = {
+        file         = {
+          ".ssh/id_ed25519".source     = "/etc/ssh/ssh_host_ed25519_key";
+          ".ssh/id_ed25519.pub".source = "/etc/ssh/ssh_host_ed25519_key.pub";
+        };
+        stateVersion = config.system.stateVersion;
       };
+      imports  = [
+        ../home-manager
+        ../home-manager/amp.nix
+        ../home-manager/fish
+        ../home-manager/lf
+        ../home-manager/neovim
+      ];
+      programs = {
+        fish.functions = {
+          zfs-backup-unlock =
+            builtins.readFile ./config/zfs-backup-unlock.fish;
+        };
 
-      git-credential-oauth = { extraFlags = [ "-device" ]; };
+        git-credential-oauth = { extraFlags = [ "-device" ]; };
 
-      ssh = { enable = lib.mkForce false; };
+        ssh = { enable = lib.mkForce false; };
+      };
     };
+
+    useUserPackages = true;
   };
 
-  imports = [ inputs.agenix.nixosModules.default ./default.nix ];
+  i18n = {
+    defaultLocale    = "pl_PL.UTF-8";
+    supportedLocales = [ "en_US.UTF-8/UTF-8" "pl_PL.UTF-8/UTF-8" ];
+  };
+
+  imports = [
+    # inputs.determinate.nixosModules.default
+    inputs.agenix.nixosModules.default
+    inputs.home-manager.nixosModules.home-manager
+  ];
 
   networking = {
-    domain   = "kielbowi.cz";
-    firewall =
+    domain      = "kielbowi.cz";
+    firewall    =
       let caddy = [ 80 443 ];
       in {
         allowedTCPPorts  = caddy;
         allowedUDPPorts  = caddy;
       };
-    hostId   = "ce5e3a09";
-    hostName = "dionysus";
-    useDHCP  = true;
-    wireless = { enable = false; };
+    hostId      = "ce5e3a09";
+    hostName    = "dionysus";
+    nameservers = [ "1.1.1.1" "8.8.8.8" ];
+    useDHCP     = true;
+    wireless    = { enable = false; };
   };
 
+  nix = {
+    settings = {
+      experimental-features = [ "nix-command" "flakes" ];
+      trusted-users         = [ "root" "jupblb" ];
+    };
+  };
+
+  nixpkgs = { config.allowUnfree = true; };
+
   programs = {
+    bash        = {
+      completion     = { enable = true; };
+      enableLsColors = true;
+    };
+    fish        = { enable = true; };
     gnupg.agent = {
       enable          = true;
       pinentryPackage = pkgs.pinentry-curses;
     };
+    screen      = { enable = true; };
     ssh         = { startAgent = true; };
   };
+
+  security = { rtkit.enable = true; };
 
   services = {
     acpid.enable = true;
@@ -246,6 +319,10 @@
 
     flaresolverr = { enable = true; };
 
+    fstrim = { enable = true; };
+
+    fwupd = { enable = true; };
+
     github-runners =
       let
         repos  = [ "awesome-neovim-sorted" "invoice" "justee" ];
@@ -280,6 +357,13 @@
       group  = "users";
     };
 
+    openssh = {
+      enable   = true;
+      settings = {
+        PermitRootLogin = "no";
+      };
+    };
+
     prowlarr = {
       enable   = true;
       settings = {
@@ -289,6 +373,8 @@
         };
       };
     };
+
+    pulseaudio = { enable = false; };
 
     radarr = {
       enable = true;
@@ -329,13 +415,20 @@
       };
     };
 
-    xserver.videoDrivers = [ "modesetting" ];
+    xserver = {
+      videoDrivers = [ "modesetting" ];
+      xkb          = { layout = "pl"; };
+    };
 
     zfs.autoScrub = {
       enable   = true;
       interval = "monthly";
     };
   };
+
+  system.activationScripts.bin-bash = lib.stringAfter [ "usrbinenv" ] ''
+    ln -sfn ${pkgs.bashInteractive}/bin/bash /bin/bash
+  '';
 
   system.stateVersion = "22.05";
 
@@ -348,7 +441,18 @@
 
   swapDevices = [ { device = "/dev/disk/by-label/swap"; } ];
 
-  users.users.jupblb.extraGroups = [ "docker" "podman" ];
+  time.timeZone = "Europe/Warsaw";
+
+  users.users.jupblb = {
+    description     = "Michal Kielbowicz";
+    extraGroups     = [ "docker" "podman" "wheel" ];
+    initialPassword = "changeme";
+    isNormalUser    = true;
+    openssh         = {
+      authorizedKeys.keyFiles = [ ./secret/id_ed25519.pub ];
+    };
+    shell           = pkgs.fish;
+  };
 
   virtualisation = {
     docker         = { enable = true; };
@@ -367,6 +471,10 @@
         };
       };
     };
-    podman         = { extraPackages = with pkgs; [ zfs ]; };
+    podman         = {
+      autoPrune     = { enable = true; };
+      enable        = true;
+      extraPackages = with pkgs; [ zfs ];
+    };
   };
 }
