@@ -1,7 +1,8 @@
-{ ... }: {
+{ llm-agents, ... }: {
   programs.codex = {
     enable          = true;
     mutableSettings = true;
+    package         = llm-agents.codex;
     settings        = {
       model_reasoning_effort     = "xhigh";
       model_verbosity            = "low";

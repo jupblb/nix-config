@@ -1,4 +1,4 @@
-{ inputs, lib, pkgs, ... }: {
+{ lib, pkgs, ... }: {
   home = {
     homeDirectory = "/Users/jupblb";
     packages      = with pkgs; [ bashInteractive gh utm ];
@@ -10,6 +10,7 @@
     ../home-manager
     ../home-manager/amp.nix
     ../home-manager/apple.nix
+    ../home-manager/claude.nix
     ../home-manager/codex.nix
     ../home-manager/fish
     ../home-manager/lf
@@ -19,16 +20,10 @@
 
   nix = { package = lib.mkDefault pkgs.nix; };
 
-  nixpkgs = {
-    config   = { allowUnfree = true; };
-    overlays = with inputs.llm-agents.packages.aarch64-darwin;
-      [ (_: _: { amp-cli = amp; claude-code = claude-code; codex = codex; }) ];
-  };
+  nixpkgs = { config = { allowUnfree = true; }; };
 
   programs = {
     home-manager = { enable = true; };
-
-    claude-code = { enable = true; };
 
     ssh = {
       enable              = true;

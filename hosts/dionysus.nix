@@ -85,13 +85,6 @@
     extraSpecialArgs = { inherit inputs; };
 
     users.jupblb = {
-      nixpkgs.overlays = [
-        (_: _: {
-          amp-cli = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.amp;
-        })
-        (_: _: { codex = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.codex; })
-      ];
-
       home     = {
         file         = {
           ".ssh/id_ed25519".source     = "/etc/ssh/ssh_host_ed25519_key";

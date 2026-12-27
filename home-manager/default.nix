@@ -1,4 +1,7 @@
-{ config, lib, pkgs, ... }: {
+{ config, inputs, lib, pkgs, ... }: {
+  _module.args.llm-agents =
+    inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
+
   fonts.fontconfig.enable = true;
 
   home = {

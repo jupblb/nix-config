@@ -1,9 +1,9 @@
-{ config, pkgs, ... }: {
+{ config, llm-agents, pkgs, ... }: {
   home.packages =
     let
       amp = pkgs.symlinkJoin({
         name        = "amp";
-        paths       = [ pkgs.amp-cli ];
+        paths       = [ llm-agents.amp ];
         buildInputs = with pkgs; [ makeWrapper ];
         postBuild   =
           let path = with pkgs; [ gnused ];
