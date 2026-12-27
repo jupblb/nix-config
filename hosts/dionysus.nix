@@ -116,8 +116,6 @@
         git-credential-oauth = { extraFlags = [ "-device" ]; };
 
         rex = { sshGuard = false; };
-
-        ssh = { enable = lib.mkForce false; };
       };
       services = { rex.enable = true; };
     };

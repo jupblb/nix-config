@@ -13,10 +13,7 @@
     };
   };
 
-  nix = {
-    package  = lib.mkDefault pkgs.nix;
-    settings = { experimental-features = [ "nix-command" "flakes" ]; };
-  };
+  nix.settings.experimental-features = [ "nix-command" "flakes" ];
 
   nixpkgs.overlays = [ (import ./overlay) ];
 
@@ -39,8 +36,11 @@
       enableGitIntegration = true;
       options              = {
         line-numbers     = true;
+        map-styles       =
+          "bold purple => moved-style, bold cyan => moved-style";
         minus-emph-style = "syntax #fa9f86";
         minus-style      = "syntax #f9d8bc";
+        moved-style      = "syntax #fcc98a";
         plus-emph-style  = "syntax #d9d87f";
         plus-style       = "syntax #eeebba";
         side-by-side     = 160;
@@ -91,16 +91,20 @@
         rerere              = { enabled = true; autoUpdate = true; };
         fetch               = { all = true; prune = true; };
         help.autocorrect    = true;
-        init.defaultBranch  = "main";
+        init.defaultBranch  = lib.mkDefault "main";
         merge.conflictStyle = "zdiff3";
         pull.rebase         = true;
         push                = { autoSetupRemote = true; default = "current"; };
         submodule.recurse   = true;
-        user                = { email = "git@kielbowi.cz"; name = "jupblb"; };
+        user                = {
+          email = lib.mkDefault "git@kielbowi.cz";
+          name  = lib.mkDefault "jupblb";
+        };
       };
       signing  = {
         format        = "ssh";
-        key           = "${config.home.homeDirectory}/.ssh/id_ed25519.pub";
+        key           =
+          lib.mkDefault "${config.home.homeDirectory}/.ssh/id_ed25519.pub";
         signByDefault = true;
       };
     };
@@ -110,24 +114,6 @@
     htop = {
       enable   = true;
       settings = { hide_threads = true; hide_userland_threads = true; };
-    };
-
-    ssh = {
-      enable              = true;
-      enableDefaultConfig = false;
-      settings            = {
-        "*"          = {
-          ControlMaster  = "auto";
-          ControlPath    = "~/.ssh/master-%C";
-          ControlPersist = "yes";
-        };
-        dionysus     = {
-          HostName     = "dionysus.kielbowi.cz";
-          ProxyCommand =
-            "${pkgs.cloudflared}/bin/cloudflared access ssh --hostname %h";
-          User         = "jupblb";
-        };
-      };
     };
   };
 
