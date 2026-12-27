@@ -1,17 +1,8 @@
-{ lib, pkgs, ... }: {
-  home.packages = [ (pkgs.iosevka-bin.override { variant = "SGr-Iosevka"; }) ];
-
-  programs = {
-    kitty = {
-      font        = { size = lib.mkForce 14; };
-      keybindings = { "cmd+t" = "new_tab_with_cwd"; };
-      settings    = {
-        hide_window_decorations            = lib.mkForce "no";
-        macos_option_as_alt                = "left";
-        macos_quit_when_last_window_closed = "yes";
-      };
-    };
-  };
+{ pkgs, ... }: {
+  home.packages = with pkgs; [
+    (iosevka-bin.override { variant = "SGr-Iosevka"; })
+    (iosevka-bin.override { variant = "SGr-IosevkaTerm"; })
+  ];
 
   targets.darwin = {
     defaults = {

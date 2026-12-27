@@ -12,7 +12,6 @@
     ../home-manager/apple.nix
     ../home-manager/codex.nix
     ../home-manager/fish
-    ../home-manager/kitty.nix
     ../home-manager/lf
     ../home-manager/neovim
     ../home-manager/rex.nix
